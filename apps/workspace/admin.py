@@ -1,0 +1,48 @@
+from django.contrib import admin
+
+from .models import (
+    ExecutionJob,
+    PlatformReport,
+    Solution,
+    SolutionAccessGrant,
+    SolutionArtifact,
+    SolutionVersion,
+    TestResult,
+    TestRun,
+    TestSuite,
+    SolutionReview,
+    CodeWorkspace,
+    Comment,
+    Deployment,
+    ExecutionBackend,
+    ExecutionLog,
+    Review,
+    SolutionFile,
+    Subscription,
+    UsageRecord,
+    WorkspaceFile,
+)
+
+
+admin.site.register([
+    ExecutionJob,
+    ExecutionBackend,
+    ExecutionLog,
+    PlatformReport,
+    Solution,
+    SolutionAccessGrant,
+    SolutionArtifact,
+    SolutionFile,
+    SolutionVersion,
+    CodeWorkspace,
+    WorkspaceFile,
+    TestResult,
+    TestRun,
+    TestSuite,
+    SolutionReview,
+    Review,
+    Deployment,
+    Comment,
+    Subscription,
+    UsageRecord,
+])

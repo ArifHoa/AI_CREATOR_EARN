@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'problem_detail' problem.id %}">{{ problem.title }}</a></li><li class="breadcrumb-item active">AI Analysis</li></ol></nav>
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3">Problem Analysis</h1><form method="post" action="{% url 'start_problem_analysis' problem.id %}">{% csrf_token %}<button class="btn btn-primary">Run Safe Analysis</button></form></div>
+{% for analysis in analyses %}
+<div class="card mb-3"><div class="card-header d-flex justify-content-between"><strong>{{ analysis.created_at }}</strong><span class="badge text-bg-secondary">{{ analysis.get_status_display }}</span></div><div class="card-body">{% if analysis.error_message %}<div class="alert alert-danger">{{ analysis.error_message }}</div>{% else %}{% for key,value in analysis.result.items %}<div class="mb-3"><strong>{{ key|title }}</strong>{% if value.items %}<pre class="bg-light p-3">{{ value }}</pre>{% else %}<div>{{ value|default:"-" }}</div>{% endif %}</div>{% endfor %}{% endif %}</div></div>
+{% empty %}<div class="alert alert-info">No analysis yet. Manual and safe fallback analysis is available.</div>{% endfor %}
+{% endblock %}

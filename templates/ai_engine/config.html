@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block content %}
+<h1 class="h3 mb-3">AI Provider Configuration</h1>
+{% if organizations %}
+<p class="text-muted">Organization: {{ organization.name|default:"Select an organization" }}</p>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    {% if organization %}
+    <form method="post">{% csrf_token %}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{% if field.field.widget.input_type == "checkbox" %}{{ field }}{% else %}{% render_field field class="form-control" %}{% endif %}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-primary">Save Configuration</button></form>
+    {% endif %}
+  </div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header">Configured Providers</div><div class="list-group list-group-flush">{% for config in configs %}<div class="list-group-item"><strong>{{ config.name }}</strong><div class="small">{{ config.provider }}{% if config.model %} / {{ config.model }}{% endif %}</div><div class="small">{% if config.is_active and config.authorization_confirmed %}Active{% else %}Not active or not authorized{% endif %}</div></div>{% empty %}<div class="list-group-item text-muted">No AI provider configured. Manual analysis remains available.</div>{% endfor %}</div></div></div>
+</div>
+{% else %}
+<div class="alert alert-info">Join or create an organization to configure AI processing.</div>
+{% endif %}
+{% endblock %}

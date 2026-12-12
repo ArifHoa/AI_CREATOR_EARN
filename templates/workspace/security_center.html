@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <h1 class="h3 mb-3">Project Code Review</h1>
+    <form class="card card-body mb-4" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <p class="text-muted">Upload a ZIP for a static pre-deployment review. It checks configured security and basic readiness patterns in HTML, CSS, JavaScript, and other readable files, then shows the file, line, and suggested correction. PDF/Word files, other binary files, and dependency/build folders are listed as skipped.</p>
+      <div class="mb-3">
+        <label class="form-label" for="source-archive">Project ZIP (up to 20 MB)</label>
+        <input class="form-control" id="source-archive" name="source_archive" type="file" accept=".zip,application/zip" required>
+      </div>
+      <div class="form-check mb-3">
+        <input class="form-check-input" id="review-authorized" name="authorized" type="checkbox" required>
+        <label class="form-check-label" for="review-authorized">I own this code or have permission to review it.</label>
+      </div>
+      <button class="btn btn-primary align-self-start" type="submit">Scan project ZIP</button>
+      <p class="form-text mt-3 mb-0">The ZIP is processed for this request, not retained as a project file, and never executed. This scan does not run JavaScript/CSS builds or project tests, and cannot find every functional, syntax, or security issue. Use the results as review guidance before deployment, not as a deployment guarantee.</p>
+    </form>
+
+    {% if report %}
+    <section class="card" aria-labelledby="review-results-title">
+      <div class="card-header">
+        <h2 class="h5 mb-1" id="review-results-title">Review results: {{ archive_name }}</h2>
+        <span class="text-muted">{{ report.scanned_files }} readable file(s) scanned; {{ report.skipped_files }} file(s) not analyzed.</span>
+      </div>
+      <div class="card-body">
+        {% if report.findings_truncated %}
+        <div class="alert alert-warning">The report reached its finding limit. Review these findings and scan smaller parts of the project for more.</div>
+        {% endif %}
+        {% if not report.scanned_files %}
+        <p class="mb-0">No readable code or text files were found, so no content was analyzed. Check the file list below for names and reasons. PDF/Word files are not currently parsed; convert their text to .txt if you want it checked.</p>
+        {% elif report.findings %}
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead><tr><th>Severity</th><th>Finding</th><th>File</th><th>Line</th><th>Recommendation</th></tr></thead>
+            <tbody>
+              {% for finding in report.findings %}
+              <tr>
+                <td><span class="badge text-bg-{% if finding.severity == 'High' %}danger{% elif finding.severity == 'Medium' %}warning{% else %}secondary{% endif %}">{{ finding.severity }}</span></td>
+                <td><strong>{{ finding.title }}</strong><div class="small text-muted">{{ finding.detail }}</div></td>
+                <td><code>{{ finding.path }}</code></td>
+                <td>{{ finding.line }}</td>
+                <td>{{ finding.recommendation }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info mb-0">No configured risk patterns matched in the analyzed files. This scan does not detect every functional, syntax, or security bug, so a clean result does not prove the project is issue-free.</div>
+        {% endif %}
+
+        <div class="mt-4">
+          <h3 class="h6">Files in the ZIP</h3>
+          {% if report.scanned_file_paths %}
+          <details class="mb-2" open>
+            <summary>Analyzed files ({{ report.scanned_files }})</summary>
+            <div class="table-responsive mt-2">
+              <table class="table table-sm table-bordered mb-0">
+                <thead><tr><th>File</th><th>Result</th></tr></thead>
+                <tbody>
+                  {% for file in report.scanned_file_results %}
+                  <tr>
+                    <td><code>{{ file.path }}</code></td>
+                    <td>{% if file.has_findings %}Finding(s) shown above{% else %}No configured patterns matched{% endif %}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </details>
+          {% endif %}
+          {% if report.skipped_file_details %}
+          <details open>
+            <summary>Files not analyzed ({{ report.skipped_files }})</summary>
+            <div class="table-responsive mt-2">
+              <table class="table table-sm table-bordered mb-0">
+                <thead><tr><th>File</th><th>Reason</th></tr></thead>
+                <tbody>
+                  {% for file in report.skipped_file_details %}
+                  <tr><td><code>{{ file.path }}</code></td><td>{{ file.reason }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </details>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

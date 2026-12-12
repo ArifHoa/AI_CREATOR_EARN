@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Test Reports</h1>
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Suite</th><th>Solution</th><th>Status</th><th>Started</th><th>Results</th></tr></thead><tbody>{% for run in runs %}<tr><td>{{ run.suite.name }}</td><td>{{ run.suite.solution.title }}</td><td>{{ run.status }}</td><td>{{ run.started_at }}</td><td>{% for result in run.results.all %}<span class="badge {% if result.status == 'passed' %}text-bg-success{% elif result.status == 'failed' %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ result.status }}</span> {% empty %}<span class="text-muted">No result data</span>{% endfor %}</td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state">No test runs yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

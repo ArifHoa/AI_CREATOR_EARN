@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7"><h1 class="h3 mb-3">Contact GTPSP</h1><form class="card card-body" method="post">{% csrf_token %}<div class="mb-3"><label class="form-label" for="contact-name">Name</label><input class="form-control" id="contact-name" name="name" required></div><div class="mb-3"><label class="form-label" for="contact-email">Email</label><input class="form-control" id="contact-email" type="email" name="email" required></div><div class="mb-3"><label class="form-label" for="contact-message">Message</label><textarea class="form-control" id="contact-message" name="message" rows="5" required></textarea></div><button class="btn btn-primary">Send Message</button></form></div></div>
+{% endblock %}

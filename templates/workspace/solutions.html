@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3">Solutions</h1><div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{% url 'workspace_editor_root' %}">Open Code Editor</a><a class="btn btn-primary" href="{% url 'solution_create' %}">New Solution</a></div></div>
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Title</th><th>Project</th><th>Problem</th><th>Status</th></tr></thead><tbody>{% for solution in solutions %}<tr><td><a href="{% url 'solution_detail' solution.id %}">{{ solution.title }}</a></td><td>{{ solution.project.name }}</td><td>{{ solution.problem.title }}</td><td>{{ solution.get_status_display }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted">No solutions yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

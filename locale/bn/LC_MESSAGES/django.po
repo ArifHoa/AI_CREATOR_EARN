@@ -1,0 +1,282 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GTPSP\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 18:30+0200\n"
+"PO-Revision-Date: 2026-12-05 18:30+0200\n"
+"Last-Translator: \n"
+"Language-Team: Bengali\n"
+"Language: bn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Global Technology Problem Solving Platform"
+msgstr "গ্লোবাল টেকনোলজি সমস্যা সমাধান প্ল্যাটফর্ম"
+
+msgid "Dashboard"
+msgstr "ড্যাশবোর্ড"
+
+msgid "Organizations"
+msgstr "প্রতিষ্ঠান"
+
+msgid "Projects"
+msgstr "প্রকল্প"
+
+msgid "Profile"
+msgstr "প্রোফাইল"
+
+msgid "Logout"
+msgstr "লগআউট"
+
+msgid "Login"
+msgstr "লগইন"
+
+msgid "Register"
+msgstr "নিবন্ধন"
+
+msgid "Global Technology Problem Solving"
+msgstr "গ্লোবাল টেকনোলজি সমস্যা সমাধান"
+
+msgid ""
+"A secure workspace for organizations to analyze technology problems, develop"
+" solutions and verify results."
+msgstr ""
+"প্রতিষ্ঠানগুলো যেন প্রযুক্তিগত সমস্যা বিশ্লেষণ, সমাধান তৈরি এবং ফলাফল যাচাই "
+"করতে পারে এমন একটি নিরাপদ কার্যক্ষেত্র।"
+
+msgid "Create account"
+msgstr "অ্যাকাউন্ট তৈরি করুন"
+
+msgid "Open dashboard"
+msgstr "ড্যাশবোর্ড খুলুন"
+
+msgid "Recent Projects"
+msgstr "সাম্প্রতিক প্রকল্প"
+
+msgid "New Project"
+msgstr "নতুন প্রকল্প"
+
+msgid "Name"
+msgstr "নাম"
+
+msgid "Organization"
+msgstr "প্রতিষ্ঠান"
+
+msgid "Status"
+msgstr "অবস্থা"
+
+msgid "No projects yet."
+msgstr "এখনও কোনো প্রকল্প নেই।"
+
+msgid "Create Organization"
+msgstr "প্রতিষ্ঠান তৈরি করুন"
+
+msgid "Create"
+msgstr "তৈরি করুন"
+
+msgid "Cancel"
+msgstr "বাতিল"
+
+msgid "Create Project"
+msgstr "প্রকল্প তৈরি করুন"
+
+msgid "Save"
+msgstr "সংরক্ষণ"
+
+msgid "Recent Login History"
+msgstr "সাম্প্রতিক লগইন ইতিহাস"
+
+msgid "No login history."
+msgstr "কোনো লগইন ইতিহাস নেই।"
+
+msgid "Problem Catalog"
+msgstr "সমস্যা তালিকা"
+
+msgid "Teams"
+msgstr "দল"
+
+msgid "Executions"
+msgstr "কার্যনির্বাহী কাজ"
+
+msgid "Notifications"
+msgstr "বিজ্ঞপ্তি"
+
+msgid "Problem Categories"
+msgstr "সমস্যার বিভাগ"
+
+msgid "How It Works"
+msgstr "কিভাবে কাজ করে"
+
+msgid "Contact"
+msgstr "যোগাযোগ"
+
+msgid "Features"
+msgstr "সুবিধাসমূহ"
+
+msgid "About"
+msgstr "সম্পর্কে"
+
+msgid "Privacy"
+msgstr "গোপনীয়তা"
+
+msgid "Terms"
+msgstr "শর্তাবলি"
+
+msgid "Language changed to Bangla."
+msgstr "ভাষা বাংলায় পরিবর্তন করা হয়েছে।"
+
+msgid "Language changed to English."
+msgstr "ভাষা ইংরেজিতে পরিবর্তন করা হয়েছে।"
+
+msgid "Unsupported language."
+msgstr "অসমর্থিত ভাষা।"
+
+msgid "Solutions"
+msgstr "সমাধান"
+
+msgid "Platform Admin"
+msgstr "প্ল্যাটফর্ম প্রশাসন"
+
+msgid "Language"
+msgstr "ভাষা"
+
+msgid "Processing"
+msgstr "প্রক্রিয়াকরণ চলছে"
+
+msgid "Members"
+msgstr "সদস্য"
+
+msgid "User"
+msgstr "ব্যবহারকারী"
+
+msgid "Role"
+msgstr "ভূমিকা"
+
+msgid "Actions"
+msgstr "কার্যক্রম"
+
+msgid "Update"
+msgstr "হালনাগাদ"
+
+msgid "Remove"
+msgstr "সরান"
+
+msgid "Remove this member?"
+msgstr "এই সদস্যকে সরাবেন?"
+
+msgid "No members."
+msgstr "কোনো সদস্য নেই।"
+
+msgid "Recent Activity"
+msgstr "সাম্প্রতিক কার্যকলাপ"
+
+msgid "No activity."
+msgstr "কোনো কার্যকলাপ নেই।"
+
+msgid "Organization Settings"
+msgstr "প্রতিষ্ঠানের সেটিংস"
+
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgid "Save Settings"
+msgstr "সেটিংস সংরক্ষণ"
+
+msgid "Invite Member"
+msgstr "সদস্যকে আমন্ত্রণ"
+
+msgid "Send Invitation"
+msgstr "আমন্ত্রণ পাঠান"
+
+msgid "Email address"
+msgstr "ইমেইল ঠিকানা"
+
+msgid "Organization name is required."
+msgstr "প্রতিষ্ঠানের নাম আবশ্যক।"
+
+msgid "Enter an organization name that can form a URL."
+msgstr "URL তৈরি করা যায় এমন প্রতিষ্ঠানের নাম লিখুন।"
+
+msgid "An organization with a similar name already exists."
+msgstr "একই ধরনের নামের একটি প্রতিষ্ঠান ইতিমধ্যে আছে।"
+
+msgid "Organization settings updated."
+msgstr "প্রতিষ্ঠানের সেটিংস হালনাগাদ হয়েছে।"
+
+msgid "Enter a valid email address and role."
+msgstr "সঠিক ইমেইল ঠিকানা ও ভূমিকা লিখুন।"
+
+msgid "Invitation to join %(organization)s"
+msgstr "%(organization)s-এ যোগদানের আমন্ত্রণ"
+
+msgid "You have been invited to join %(organization)s. Accept the invitation within seven days: %(url)s"
+msgstr "আপনাকে %(organization)s-এ যোগদানের আমন্ত্রণ জানানো হয়েছে। সাত দিনের মধ্যে আমন্ত্রণ গ্রহণ করুন: %(url)s"
+
+msgid "The invitation could not be emailed. Check email settings and try again."
+msgstr "আমন্ত্রণ ইমেইল করা যায়নি। ইমেইল সেটিংস যাচাই করে আবার চেষ্টা করুন।"
+
+msgid "Invitation email sent."
+msgstr "আমন্ত্রণ ইমেইল পাঠানো হয়েছে।"
+
+msgid "Member removed."
+msgstr "সদস্যকে সরানো হয়েছে।"
+
+msgid "Member role updated."
+msgstr "সদস্যের ভূমিকা হালনাগাদ হয়েছে।"
+
+msgid "This invitation is no longer available."
+msgstr "এই আমন্ত্রণটি আর ব্যবহারযোগ্য নয়।"
+
+msgid "This invitation has expired."
+msgstr "এই আমন্ত্রণের মেয়াদ শেষ হয়েছে।"
+
+msgid "You joined %(organization)s."
+msgstr "আপনি %(organization)s-এ যোগ দিয়েছেন।"
+
+msgid "Accept Organization Invitation"
+msgstr "প্রতিষ্ঠানের আমন্ত্রণ গ্রহণ"
+
+msgid "Logo for %(name)s"
+msgstr "%(name)s-এর লোগো"
+
+msgid "You were invited to join %(organization)s as %(role)s. This invitation is for %(email)s."
+msgstr "আপনাকে %(role)s হিসেবে %(organization)s-এ যোগদানের আমন্ত্রণ জানানো হয়েছে। এই আমন্ত্রণটি %(email)s ঠিকানার জন্য।"
+
+msgid "Accept Invitation"
+msgstr "আমন্ত্রণ গ্রহণ"
+
+msgid "Email"
+msgstr "ইমেইল"
+
+msgid "Manage email"
+msgstr "ইমেইল পরিচালনা"
+
+msgid "Organization created successfully."
+msgstr "প্রতিষ্ঠান সফলভাবে তৈরি হয়েছে।"
+
+msgid "You do not belong to an organization yet."
+msgstr "আপনি এখনো কোনো প্রতিষ্ঠানের সদস্য নন।"
+
+msgid "Inactive"
+msgstr "নিষ্ক্রিয়"
+
+msgid "Organization Owner"
+msgstr "প্রতিষ্ঠানের মালিক"
+
+msgid "Organization Administrator"
+msgstr "প্রতিষ্ঠানের প্রশাসক"
+
+msgid "Project Manager"
+msgstr "প্রকল্প ব্যবস্থাপক"
+
+msgid "Engineer"
+msgstr "প্রকৌশলী"
+
+msgid "Reviewer"
+msgstr "পর্যালোচক"
+
+msgid "Viewer"
+msgstr "দর্শক"

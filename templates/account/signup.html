@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Create account" %}{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="brand-mark">G</div>
+    <h1 class="h3 mb-2">{% trans "Create account" %}</h1>
+    <p class="text-muted mb-4">{% trans "We will email you a 6-digit code. Verify it before signing in." %}</p>
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" action="{% url 'account_signup' %}">
+      {% csrf_token %}
+      {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+      <div class="mb-3">
+        <label class="form-label" for="id_email">{% trans "Email" %}</label>
+        <input class="form-control" type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" autocomplete="email" required>
+        {{ form.email.errors }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="id_username">{% trans "Username" %}</label>
+        <input class="form-control" type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" autocomplete="username" required>
+        {{ form.username.errors }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="id_password1">{% trans "Password" %}</label>
+        <input class="form-control" type="password" name="password1" id="id_password1" autocomplete="new-password" required>
+        {{ form.password1.errors }}
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="id_password2">{% trans "Password again" %}</label>
+        <input class="form-control" type="password" name="password2" id="id_password2" autocomplete="new-password" required>
+        {{ form.password2.errors }}
+      </div>
+      <button class="btn btn-primary w-100" type="submit">{% trans "Create account" %}</button>
+    </form>
+    <p class="text-center text-muted mt-4 mb-0">{% trans "Already have an account?" %} <a href="{% url 'account_login' %}">{% trans "Sign in" %}</a></p>
+  </div>
+</div>
+{% endblock %}

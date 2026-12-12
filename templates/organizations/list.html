@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3">{% trans "Organizations" %}</h1><a class="btn btn-primary" href="{% url 'organization_create' %}">{% trans "Create Organization" %}</a></div>
+<div class="row g-3">{% for organization in organizations %}<div class="col-md-4"><div class="card h-100"><div class="card-body"><h2 class="h5"><a href="{% url 'organization_detail' organization.id %}">{{ organization.name }}</a></h2><span class="badge {% if organization.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{% if organization.is_active %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}</span></div></div></div>{% empty %}<div class="col-12"><div class="alert alert-info">{% trans "You do not belong to an organization yet." %}</div></div>{% endfor %}</div>
+{% endblock %}

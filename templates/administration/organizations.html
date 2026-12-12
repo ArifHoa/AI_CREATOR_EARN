@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">Organization Management</h1><a class="btn btn-outline-primary" href="{% url 'admin_dashboard' %}">Administration</a></div>
+<form class="card card-body mb-3" method="get"><div class="input-group"><label class="visually-hidden" for="organization-search">Search</label><input class="form-control" id="organization-search" name="q" value="{{ query }}" placeholder="Organization name or slug"><button class="btn btn-primary">Search</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Name</th><th>Slug</th><th>Status</th><th>Created</th></tr></thead><tbody>{% for organization in organizations %}<tr><td><a href="{% url 'organization_detail' organization.id %}">{{ organization.name }}</a></td><td>{{ organization.slug }}</td><td>{% if organization.is_active %}Active{% else %}Inactive{% endif %}</td><td>{{ organization.created_at }}</td></tr>{% empty %}<tr><td colspan="4"><div class="empty-state">No organizations found.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

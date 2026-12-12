@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Unexpected error" %}{% endblock %}
+{% block content %}
+<section class="error-shell" aria-labelledby="error-title">
+  <div class="error-visual" aria-hidden="true"><div class="error-face"><span class="face-eye left"></span><span class="face-eye right"></span><span class="face-mouth"></span></div></div>
+  <div class="error-copy"><span class="error-code">500</span><h1 id="error-title">{% trans "We hit an unexpected problem" %}</h1><p>{{ error_message }}</p><div class="error-actions"><button class="btn btn-primary" type="button" onclick="location.reload()">Try again</button><a class="btn btn-outline-primary" href="{% url 'home' %}">{% trans "Back to home" %}</a></div></div>
+</section>
+{% endblock %}

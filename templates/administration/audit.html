@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">Audit Logs</h1><a class="btn btn-outline-primary" href="{% url 'admin_dashboard' %}">Administration</a></div>
+<form class="card card-body mb-3" method="get"><div class="input-group"><label class="visually-hidden" for="audit-search">Action</label><input class="form-control" id="audit-search" name="action" value="{{ action }}" placeholder="Filter action"><button class="btn btn-primary">Filter</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Time</th><th>User</th><th>Organization</th><th>Action</th><th>Object</th></tr></thead><tbody>{% for log in logs %}<tr><td>{{ log.created_at }}</td><td>{{ log.user|default:"System" }}</td><td>{{ log.organization.name|default:"Platform" }}</td><td>{{ log.action }}</td><td>{{ log.object_type }} {{ log.object_id }}</td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state">No audit entries found.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

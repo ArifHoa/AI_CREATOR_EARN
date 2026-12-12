@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-2">{{ solution.title }}</h1>
+    <span class="badge text-bg-primary">{{ solution.get_status_display }}</span>
+    <span class="text-muted ms-2">{{ solution.project.name }} / {{ solution.problem.title }}</span>
+  </div>
+  <a class="btn btn-primary" href="{% url 'workspace_editor' solution.id %}">Open Code Editor</a>
+</header>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% if solution.description or is_solution_owner %}
+    <section class="card mb-3">
+      <div class="card-header"><h2 class="h5 mb-0">Solution description</h2></div>
+      {% if is_solution_owner %}
+      <form class="card-body" method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="update_description">
+        <label class="form-label" for="solution-description">Explain your approach and expected outcome</label>
+        <textarea class="form-control mb-2" id="solution-description" name="description" rows="4" maxlength="20000">{{ solution.description }}</textarea>
+        <button class="btn btn-sm btn-outline-primary" type="submit">Save description</button>
+      </form>
+      {% else %}
+      <div class="card-body">{{ solution.description|linebreaksbr }}</div>
+      {% endif %}
+    </section>
+    {% endif %}
+    <section class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0">Version history</h2>
+        {% if latest_accepted_version %}<span class="badge text-bg-success">Current: v{{ latest_accepted_version.version_number }}</span>{% endif %}
+      </div>
+      <div class="list-group list-group-flush">
+        {% for version in versions %}
+        <div class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+          <div>
+            <strong>Version {{ version.version_number }}</strong>
+            <span class="badge text-bg-secondary">{{ version.get_proposal_status_display }}</span>
+            <div>{{ version.summary }}</div>
+            <div class="small text-muted">By {{ version.created_by.username }} · {{ version.created_at }}</div>
+          </div>
+          <a class="btn btn-sm btn-outline-primary align-self-center" href="{% url 'workspace_editor' solution.id %}?version={{ version.id }}">View version</a>
+        </div>
+        {% empty %}<div class="list-group-item text-muted">No version yet.</div>{% endfor %}
+      </div>
+    </section>
+
+    {% if can_accept_proposals %}
+    <section class="card mb-3">
+      <div class="card-header"><h2 class="h5 mb-0">Proposed changes</h2></div>
+      <div class="list-group list-group-flush">
+        {% for proposal in proposals %}
+        <div class="list-group-item">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+              <strong>Version {{ proposal.version_number }}</strong>
+              <span class="text-muted">by {{ proposal.created_by.username }}</span>
+              <div>{{ proposal.summary }}</div>
+              <div class="small text-muted">
+                Based on {% if proposal.base_version %}version {{ proposal.base_version.version_number }}{% else %}the initial solution{% endif %}
+              </div>
+            </div>
+            <a class="btn btn-sm btn-outline-primary align-self-center" href="{% url 'workspace_editor' solution.id %}?version={{ proposal.id }}">Inspect proposed version</a>
+            <a class="btn btn-sm btn-outline-secondary align-self-center" href="{% url 'solution_detail' solution.id %}?compare={{ proposal.id }}#proposal-comparison">Compare</a>
+          </div>
+          {% if proposal.base_version_id == latest_accepted_version.id or not proposal.base_version_id and not latest_accepted_version %}
+          <div class="d-flex gap-2 mt-3">
+            <form method="post">
+              {% csrf_token %}<input type="hidden" name="action" value="accept_proposal"><input type="hidden" name="version" value="{{ proposal.id }}">
+              <button class="btn btn-sm btn-success" type="submit">Accept changes</button>
+            </form>
+            <form method="post">
+              {% csrf_token %}<input type="hidden" name="action" value="reject_proposal"><input type="hidden" name="version" value="{{ proposal.id }}">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Reject changes</button>
+            </form>
+          </div>
+          {% else %}
+          <p class="small text-warning mt-3 mb-0">This proposal is outdated and cannot be accepted until it is rebased.</p>
+          {% endif %}
+        </div>
+        {% empty %}<div class="list-group-item text-muted">No collaborator proposals are waiting.</div>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+    {% if comparison_version %}
+    <section class="card mb-3" id="proposal-comparison">
+      <div class="card-header">
+        <h2 class="h5 mb-0">Version comparison: {{ comparison_version.version_number }}</h2>
+        <small class="text-muted">Compared with {% if comparison_version.base_version %}version {{ comparison_version.base_version.version_number }}{% else %}the initial solution{% endif %}</small>
+      </div>
+      <pre class="solution-diff mb-0">{{ proposal_diff }}</pre>
+    </section>
+    {% endif %}
+
+    {% if can_manage_direct_access or can_manage_team_access %}
+    <section class="card mb-3" aria-labelledby="solution-access-title">
+      <div class="card-header"><h2 class="h5 mb-0" id="solution-access-title">Collaboration access</h2></div>
+      <div class="card-body">
+        <p class="text-muted">Editors create separate versioned proposals. The accepted source remains unchanged until changes are approved.</p>
+        {% if can_manage_direct_access %}
+        <form method="post" class="row g-2 align-items-end mb-3">
+          {% csrf_token %}<input type="hidden" name="action" value="grant_access">
+          <div class="col-md-6"><label class="form-label" for="grant-user">Organization member</label><select class="form-select" name="user" id="grant-user" required><option value="">Select a member</option>{% for member in active_members %}<option value="{{ member.user_id }}">{{ member.user.username }} — {{ member.get_role_display }}</option>{% endfor %}</select></div>
+          <div class="col-md-4"><label class="form-label" for="grant-permission">Access</label><select class="form-select" name="permission" id="grant-permission"><option value="view">View source</option><option value="edit">Propose code changes</option><option value="review">Review assignment</option></select></div>
+          <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Grant</button></div>
+        </form>
+        {% endif %}
+        {% if can_manage_team_access and assigned_team %}
+        <form method="post" class="row g-2 align-items-end mb-3">
+          {% csrf_token %}<input type="hidden" name="action" value="grant_access"><input type="hidden" name="team" value="{{ assigned_team.id }}">
+          <div class="col-md-8"><label class="form-label">Assigned project team</label><input class="form-control" value="{{ assigned_team.name }}" disabled></div>
+          <div class="col-md-2"><label class="form-label" for="team-grant-permission">Access</label><select class="form-select" name="permission" id="team-grant-permission"><option value="view">View</option><option value="edit">Propose changes</option><option value="review">Review</option></select></div>
+          <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Grant</button></div>
+        </form>
+        {% endif %}
+        <div class="list-group">
+          {% for grant in access_grants %}
+          <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>
+              {% if grant.user %}{{ grant.user.username }}{% else %}Team: {{ grant.team.name }}{% endif %}
+              <span class="badge text-bg-info">{{ grant.get_permission_display }}</span>
+              <small class="text-muted">Granted by {{ grant.granted_by.username }}</small>
+            </span>
+            {% if grant.team and can_manage_team_access or not grant.team and can_manage_direct_access %}
+            <form method="post" onsubmit="return confirm('Revoke this access?')">
+              {% csrf_token %}<input type="hidden" name="action" value="revoke_access"><input type="hidden" name="grant" value="{{ grant.id }}">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Revoke</button>
+            </form>
+            {% endif %}
+          </div>
+          {% empty %}<div class="list-group-item text-muted">No explicit access grants yet.</div>{% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if can_edit_solution %}
+    <section class="card mb-3">
+      <div class="card-header"><h2 class="h5 mb-0">Create a version or proposal</h2></div>
+      <form class="card-body" method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="add_version">
+        <div class="mb-3"><label class="form-label" for="version-summary">Summary</label><input class="form-control" id="version-summary" name="summary" required maxlength="500"></div>
+        <div class="mb-3"><label class="form-label" for="version-notes">Description / release notes</label><textarea class="form-control" id="version-notes" name="content" rows="4"></textarea></div>
+        <button class="btn btn-outline-primary" type="submit">Create version</button>
+      </form>
+    </section>
+    {% endif %}
+
+    <section class="card mb-3" id="review-discussion">
+      <div class="card-header"><h2 class="h5 mb-0">Version-aware review discussion</h2></div>
+      {% if can_review_solution and latest_accepted_version %}
+      <form class="card-body border-bottom" method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="add_comment"><input type="hidden" name="version" value="{{ latest_accepted_version.id }}">
+        <label class="form-label" for="overall-review-comment">Overall review comment</label>
+        <textarea class="form-control mb-2" id="overall-review-comment" name="body" rows="3" maxlength="10000" required></textarea>
+        <button class="btn btn-sm btn-outline-primary" type="submit">Add comment</button>
+      </form>
+      {% endif %}
+      <div class="list-group list-group-flush">
+        {% for comment in comments %}
+        <article class="list-group-item" id="comment-{{ comment.id }}">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <strong>{{ comment.created_by.username }}</strong>
+            <span class="small text-muted">
+              {% if comment.version %}Version {{ comment.version.version_number }} · {% endif %}
+              {% if comment.file_path %}{{ comment.file_path }}{% if comment.line_start %}:{{ comment.line_start }}{% if comment.line_end != comment.line_start %}-{{ comment.line_end }}{% endif %}{% endif %}{% else %}Overall{% endif %}
+            </span>
+          </div>
+          <div class="my-2">{{ comment.body|linebreaksbr }}</div>
+          {% if comment.file_path and comment.version %}
+          <a class="small" href="{% url 'workspace_editor' solution.id %}?version={{ comment.version_id }}&amp;file={{ comment.file_path|urlencode }}{% if comment.line_start %}&amp;line={{ comment.line_start }}{% endif %}">Open commented code</a>
+          {% endif %}
+          {% if comment.is_resolved %}<div class="small text-success mt-2">Resolved by {{ comment.resolved_by.username }} · {{ comment.resolved_at }}</div>{% endif %}
+          <div class="ms-3 mt-2">
+            {% for reply in comment.replies.all %}
+            <div class="border-start ps-3 py-2">
+              <strong>{{ reply.created_by.username }}</strong>
+              <div>{{ reply.body|linebreaksbr }}</div>
+              <small class="text-muted">{{ reply.created_at }}</small>
+            </div>
+            {% endfor %}
+          </div>
+          {% if can_reply_comments %}
+          <form method="post" class="mt-3">
+            {% csrf_token %}<input type="hidden" name="action" value="reply_comment"><input type="hidden" name="parent" value="{{ comment.id }}">
+            <label class="visually-hidden" for="reply-{{ comment.id }}">Reply to comment</label>
+            <div class="input-group"><input class="form-control" id="reply-{{ comment.id }}" name="body" maxlength="10000" placeholder="Reply to this discussion" required><button class="btn btn-outline-primary" type="submit">Reply</button></div>
+          </form>
+          <form method="post" class="mt-2">
+            {% csrf_token %}<input type="hidden" name="action" value="{% if comment.is_resolved %}reopen_comment{% else %}resolve_comment{% endif %}"><input type="hidden" name="comment" value="{{ comment.id }}">
+            <button class="btn btn-sm btn-link px-0" type="submit">{% if comment.is_resolved %}Reopen discussion{% else %}Resolve discussion{% endif %}</button>
+          </form>
+          {% endif %}
+        </article>
+        {% empty %}<div class="list-group-item text-muted">No review comments yet.</div>{% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h2 class="h5 mb-0">Review history</h2></div>
+      <div class="list-group list-group-flush">
+        {% for review in reviews %}
+        <div class="list-group-item">
+          <strong>{{ review.get_decision_display }}</strong> by {{ review.reviewer.username }}
+          {% if review.version %}· Version {{ review.version.version_number }}{% endif %}
+          <div>{{ review.comments|linebreaksbr }}</div>
+          <small class="text-muted">{{ review.created_at }}</small>
+        </div>
+        {% empty %}<div class="list-group-item text-muted">No review decisions yet.</div>{% endfor %}
+        {% for review in legacy_reviews %}
+        <div class="list-group-item">
+          <strong>{{ review.get_decision_display }}</strong> by {{ review.reviewer.username }}
+          <div>{{ review.comments|linebreaksbr }}</div>
+          <small class="text-muted">{{ review.created_at }} · Legacy review record</small>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="col-lg-4">
+    {% if can_submit_solution %}
+    <section class="card card-body mb-3">
+      <h2 class="h5">Submit for review</h2>
+      <p class="text-muted">The accepted version will be sent to authorized reviewers. It will not be published automatically.</p>
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="submit_review">
+        <button class="btn btn-primary w-100" type="submit">Submit solution</button>
+      </form>
+    </section>
+    {% endif %}
+
+    {% if can_review_solution %}
+    <section class="card card-body mb-3">
+      <h2 class="h5">Reviewer workflow</h2>
+      {% if solution.status == "submitted" or solution.status == "pending_review" or solution.status == "review_required" %}
+      <form method="post" class="mb-3">
+        {% csrf_token %}<input type="hidden" name="action" value="start_review">
+        <button class="btn btn-outline-primary w-100" type="submit">Start review</button>
+      </form>
+      {% endif %}
+      {% if solution.status == "submitted" or solution.status == "pending_review" or solution.status == "in_review" or solution.status == "review_required" %}
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="review">
+        <input type="hidden" name="version" value="{{ latest_accepted_version.id }}">
+        <label class="form-label" for="review-decision">Decision</label>
+        <select class="form-select mb-2" id="review-decision" name="decision">
+          <option value="approved">Approve</option>
+          <option value="changes_requested">Request changes</option>
+          <option value="rejected">Reject</option>
+        </select>
+        <label class="form-label" for="review-summary">Review summary</label>
+        <textarea class="form-control mb-2" id="review-summary" name="comments" rows="3" maxlength="10000"></textarea>
+        <button class="btn btn-success w-100" type="submit">Submit review</button>
+      </form>
+      {% else %}
+      <p class="text-muted mb-0">This solution is not currently awaiting review.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if can_edit_solution %}
+    <section class="card card-body mb-3">
+      <h2 class="h5">Version workflow</h2>
+      <p class="text-muted">Edits are saved as new versions. Collaborator proposals require owner or reviewer acceptance.</p>
+    </section>
+    {% endif %}
+
+    {% if can_run_tests %}
+    <section class="card card-body">
+      <h2 class="h5">Secure execution</h2>
+      <p class="text-muted">User code is never executed in the Django web process.</p>
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="create_job">
+        <label class="visually-hidden" for="execution-mode">Execution worker</label>
+        <select class="form-select mb-2" id="execution-mode" name="mode">
+          <option value="internal">Internal worker request</option>
+          <option value="external">External worker request</option>
+        </select>
+        <button class="btn btn-outline-danger w-100" type="submit">Create worker request</button>
+      </form>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

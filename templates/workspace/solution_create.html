@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Create Solution</h1>
+<form class="card card-body" method="post">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="check_code">
+  <div class="mb-3">
+    <label class="form-label" for="solution-title">Title</label>
+    <input class="form-control" id="solution-title" name="title" value="{{ submitted.title }}" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="code-name">Code file name</label>
+    <input class="form-control" id="code-name" name="code_name" value="{{ submitted.code_name|default:'index.html' }}" maxlength="255" required>
+    <div class="form-text">For example: index.html, app.js, main.py or style.css</div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="solution-description">Solution code</label>
+    <textarea class="form-control font-monospace" id="solution-description" name="description" rows="10" maxlength="20000" placeholder="Paste your code here...">{{ submitted.description }}</textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="solution-project">Project</label>
+    <select class="form-select" id="solution-project" name="project">
+      <option value="">Select project</option>
+      {% for project in projects %}
+      <option value="{{ project.id }}" {% if submitted.project == project.id|stringformat:'s' %}selected{% endif %}>{{ project.organization.name }} - {{ project.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="solution-problem">Problem</label>
+    <select class="form-select" id="solution-problem" name="problem">
+      <option value="">Select problem</option>
+      {% for problem in problems %}
+      <option value="{{ problem.id }}" {% if submitted.problem == problem.id|stringformat:'s' %}selected{% endif %}>{{ problem.project.name }} - {{ problem.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary" type="submit">OK - Check Code</button>
+    <button class="btn btn-outline-primary" type="button" id="create-draft">Create Draft</button>
+  </div>
+</form>
+
+{% if report %}
+<section class="card mt-4" aria-labelledby="code-review-results">
+  <div class="card-header">
+    <h2 class="h5 mb-1" id="code-review-results">Code review results: {{ archive_name }}</h2>
+    <span class="text-muted">{{ report.scanned_files }} readable file scanned</span>
+  </div>
+  <div class="card-body">
+    {% if report.findings_truncated %}
+    <div class="alert alert-warning">The report reached its finding limit.</div>
+    {% endif %}
+    {% if report.findings %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead><tr><th>Severity</th><th>Problem</th><th>File</th><th>Line</th><th>What to fix</th></tr></thead>
+        <tbody>
+          {% for finding in report.findings %}
+          <tr>
+            <td><span class="badge text-bg-{% if finding.severity == 'High' %}danger{% elif finding.severity == 'Medium' %}warning{% else %}secondary{% endif %}">{{ finding.severity }}</span></td>
+            <td><strong>{{ finding.title }}</strong><div class="small text-muted">{{ finding.detail }}</div></td>
+            <td><code>{{ finding.path }}</code></td>
+            <td>{{ finding.line }}</td>
+            <td>{{ finding.recommendation }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="alert alert-success mb-0">No configured risk patterns matched. Functional, syntax and every security issue may still exist.</div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<script>
+document.getElementById("create-draft").addEventListener("click", function () {
+  const form = this.closest("form");
+  form.querySelector('[name="action"]').value = "create";
+  if (form.reportValidity()) {
+    form.submit();
+  }
+});
+</script>
+{% endblock %}

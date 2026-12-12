@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8"><h1 class="h3 mb-3">Data Analysis</h1><form class="card card-body" method="post" enctype="multipart/form-data">{% csrf_token %}<p class="text-muted">Upload authorized CSV, Excel, JSON or log data for background analysis.</p><div class="mb-3"><label class="form-label" for="dataset">Authorized Dataset</label><input class="form-control" id="dataset" type="file" name="dataset" accept=".csv,.xlsx,.xls,.json,.txt,.log" required></div><div class="form-check mb-3"><input class="form-check-input" id="data-authorized" type="checkbox" name="authorized" required><label class="form-check-label" for="data-authorized">I confirm this organization owns or is authorized to process this data.</label></div><button class="btn btn-primary">Queue Data Analysis</button></form></div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Platform Administration{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Platform Administration</h1>
+<div class="row g-3 mb-4">
+<div class="col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted">Users</div><div class="fs-3 fw-bold">{{ user_count }}</div></div></div></div>
+<div class="col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted">Organizations</div><div class="fs-3 fw-bold">{{ organization_count }}</div></div></div></div>
+<div class="col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted">Projects</div><div class="fs-3 fw-bold">{{ project_count }}</div></div></div></div>
+<div class="col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted">Problems</div><div class="fs-3 fw-bold">{{ problem_count }}</div></div></div></div>
+<div class="col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted">Jobs</div><div class="fs-3 fw-bold">{{ job_count }}</div></div></div></div>
+<div class="col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted">Audit Entries</div><div class="fs-3 fw-bold">{{ audit_count }}</div></div></div></div>
+</div>
+<div class="row g-3">
+<div class="col-md-4"><a class="card card-body h-100 text-decoration-none" href="{% url 'admin_users' %}"><h2 class="h5">User Management</h2><p class="text-muted mb-0">Search, suspend and restore accounts.</p></a></div>
+<div class="col-md-4"><a class="card card-body h-100 text-decoration-none" href="{% url 'admin_organizations' %}"><h2 class="h5">Organization Management</h2><p class="text-muted mb-0">Review organization accounts and ownership.</p></a></div>
+<div class="col-md-4"><a class="card card-body h-100 text-decoration-none" href="{% url 'admin_audit' %}"><h2 class="h5">Audit Logs</h2><p class="text-muted mb-0">Search security and administrative activity.</p></a></div>
+<div class="col-md-4"><a class="card card-body h-100 text-decoration-none" href="{% url 'ai_config' %}"><h2 class="h5">AI Settings</h2><p class="text-muted mb-0">Configure authorized provider connections.</p></a></div>
+<div class="col-md-4"><a class="card card-body h-100 text-decoration-none" href="{% url 'execution_monitor' %}"><h2 class="h5">Worker & Execution</h2><p class="text-muted mb-0">Monitor queues and cancellation state.</p></a></div>
+<div class="col-md-4"><a class="card card-body h-100 text-decoration-none" href="/admin/"><h2 class="h5">Catalog & System Settings</h2><p class="text-muted mb-0">Manage Django administration resources.</p></a></div>
+</div>
+{% endblock %}

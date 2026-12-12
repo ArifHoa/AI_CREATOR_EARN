@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ solution.title }} — Code Editor{% endblock %}
+{% block main_class %}ide-main-container{% endblock %}
+{% block extra_head %}
+<link href="{% static 'css/editor.css' %}?v=2" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<section class="ide-shell" id="ide-shell" aria-label="GTPSP online code editor">
+  <header class="ide-topbar">
+    <a class="ide-brand" href="{% url 'dashboard' %}" aria-label="GTPSP dashboard">G</a>
+    <div class="ide-title"><strong>{{ solution.title }}</strong><span>Solution workspace</span></div>
+    <span class="ide-save-state" id="save-state" role="status">
+      {% if latest %}Version {{ latest.version_number }} · {{ latest.get_proposal_status_display }}{% else %}Unsaved workspace{% endif %}
+    </span>
+    <div class="ide-top-actions">
+      {% if can_edit_solution %}
+      <button class="ide-button ide-save-button" type="submit" form="workspace-form" id="save-workspace">Save all</button>
+      {% endif %}
+      <button class="ide-button" type="button" id="theme-toggle" aria-label="Switch editor theme">Light theme</button>
+      <button class="ide-button" type="button" id="fullscreen-toggle">Full screen</button>
+      <a class="ide-button" href="{% url 'solution_detail' solution.id %}">Solution</a>
+    </div>
+  </header>
+  {% if proposal_is_stale %}
+  <div class="ide-stale-banner" role="status">This proposal is based on an older accepted version. Reload the latest version before making changes.</div>
+  {% endif %}
+
+  <div class="ide-body">
+    <nav class="ide-rail" aria-label="Editor tools">
+      <button class="ide-rail-button" type="button" data-rail="files" aria-label="Files" title="Files">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11l2 2h5.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 8h16"/></svg>
+      </button>
+      <a class="ide-rail-button" href="{% url 'solution_detail' solution.id %}" aria-label="Solution details" title="Solution details">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      </a>
+      <a class="ide-rail-button" href="{% url 'review_center' %}" aria-label="Review center" title="Review center">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H8l-4 3zM8 9h8m-8 4h5"/></svg>
+      </a>
+    </nav>
+
+    <aside class="ide-file-sidebar" id="file-sidebar" aria-label="File explorer">
+      <div class="ide-sidebar-heading"><span>Explorer</span>{% if can_edit_solution %}<button type="button" id="new-file" class="ide-icon-button" aria-label="Create file">+</button>{% endif %}</div>
+      <div class="ide-file-list" id="file-list"></div>
+      <div class="ide-file-actions">
+        {% if can_edit_solution %}
+        <button type="button" class="ide-button" id="rename-file">Rename</button>
+        <button type="button" class="ide-button danger" id="delete-file">Delete</button>
+        {% endif %}
+      </div>
+      <a class="ide-sidebar-link" href="{% url 'solution_detail' solution.id %}">Solution details</a>
+      <a class="ide-sidebar-link" href="{% url 'solution_detail' solution.id %}#review-discussion">Review discussion ({{ comments|length }})</a>
+    </aside>
+
+    <main class="ide-workspace">
+      <div class="ide-toolbar">
+        <span class="ide-breadcrumb">{{ solution.project.name }} <span>/</span> {{ solution.problem.title }}</span>
+        <div class="ide-toolbar-actions">
+          {% if can_edit_solution %}
+          <button type="button" class="ide-button" id="analyze-file">Analyze active file</button>
+          <button type="button" class="ide-button" id="format-active">Format</button>
+          {% endif %}
+          {% if can_review_solution %}
+          <button type="button" class="ide-button" id="add-review-comment">Comment on selection</button>
+          <button type="button" class="ide-button" id="add-file-comment">Comment on file</button>
+          {% endif %}
+          <button type="button" class="ide-button" id="find-active">Find</button>
+          <button type="button" class="ide-button" id="goto-line">Go to line</button>
+          <button type="button" class="ide-button" id="refresh-preview">Refresh preview</button>
+          <span class="ide-preview-state" id="preview-state">Browser preview is isolated</span>
+        </div>
+      </div>
+
+      {% if report %}
+      <section class="ide-analysis-results" aria-labelledby="active-analysis-title">
+        <h2 class="h6 mb-2" id="active-analysis-title">Code review: {{ analyzed_name }}</h2>
+        {% if report.findings %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Severity</th><th>Problem</th><th>Line</th><th>What to fix</th></tr></thead>
+            <tbody>
+              {% for finding in report.findings %}
+              <tr>
+                <td><span class="badge text-bg-{% if finding.severity == 'High' %}danger{% elif finding.severity == 'Medium' %}warning{% else %}secondary{% endif %}">{{ finding.severity }}</span></td>
+                <td><strong>{{ finding.title }}</strong><div class="small text-muted">{{ finding.detail }}</div></td>
+                <td>{{ finding.line }}</td>
+                <td>{{ finding.recommendation }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="alert alert-success mb-0">No configured risk patterns matched in {{ analyzed_name }}.</div>
+        {% endif %}
+      </section>
+      {% endif %}
+
+      {% if can_edit_solution %}
+      <form method="post" id="workspace-form" class="ide-hidden-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" id="form-action" value="save_workspace">
+        <input type="hidden" name="name" id="active-file-name" value="index.html">
+        <input type="hidden" name="language" id="active-file-language" value="html">
+        <input type="hidden" name="content" id="active-file-content">
+        <input type="hidden" name="workspace_files" id="workspace-files-input">
+        <input type="checkbox" name="authorized" id="code-authorized" checked>
+      </form>
+      {% endif %}
+
+      {{ workspace_files|json_script:"workspace-files-data" }}
+      <div class="ide-grid" id="ide-grid">
+        <section class="ide-pane" data-pane="html">
+          <header class="ide-pane-heading">
+            <span class="file-type html-type">HTML</span>
+            <select class="ide-file-select" aria-label="HTML pane file" data-pane-select="html"></select>
+            <span class="ide-pane-language">HTML</span>
+          </header>
+          <div class="ide-editor" id="editor-html"></div>
+        </section>
+        <section class="ide-pane" data-pane="css">
+          <header class="ide-pane-heading">
+            <span class="file-type css-type">CSS</span>
+            <select class="ide-file-select" aria-label="CSS pane file" data-pane-select="css"></select>
+            <span class="ide-pane-language">CSS</span>
+          </header>
+          <div class="ide-editor" id="editor-css"></div>
+        </section>
+        <section class="ide-pane" data-pane="javascript">
+          <header class="ide-pane-heading">
+            <span class="file-type js-type">JS</span>
+            <select class="ide-file-select" aria-label="JavaScript pane file" data-pane-select="javascript"></select>
+            <span class="ide-pane-language">JavaScript</span>
+          </header>
+          <div class="ide-editor" id="editor-javascript"></div>
+        </section>
+        <section class="ide-pane ide-preview-pane">
+          <header class="ide-pane-heading"><span class="preview-dot"></span><span>Live Preview</span></header>
+          <iframe
+            id="sandbox-preview"
+            class="ide-preview-frame"
+            title="Sandboxed HTML, CSS and JavaScript preview"
+            sandbox="allow-scripts"
+            referrerpolicy="no-referrer"
+          ></iframe>
+          <div class="ide-console" id="preview-console" role="status" aria-live="polite">Preview is ready. Python and PHP are not executed.</div>
+        </section>
+      </div>
+      {% if can_edit_solution %}
+      <label class="visually-hidden" for="fallback-code">Code editor fallback</label>
+      <textarea id="fallback-code" class="ide-fallback-editor" aria-label="Code editor fallback"></textarea>
+      {% endif %}
+    </main>
+  </div>
+</section>
+
+<dialog class="ide-dialog" id="new-file-dialog">
+  <form method="dialog" id="new-file-form">
+    <h2>Create a file</h2>
+    <label for="new-file-language">Programming language</label>
+    <select id="new-file-language" class="form-select mb-3">
+      <option value="html">HTML</option>
+      <option value="css">CSS</option>
+      <option value="javascript">JavaScript</option>
+      <option value="python">Python</option>
+      <option value="php">PHP</option>
+    </select>
+    <label for="new-file-path">File path</label>
+    <input id="new-file-path" class="form-control" placeholder="src/main.html" required>
+    <p class="form-text">Supported: HTML, CSS, JavaScript, Python and PHP.</p>
+    <div class="ide-dialog-actions">
+      <button class="ide-button" value="cancel">Cancel</button>
+      <button class="ide-button ide-save-button" value="create" id="confirm-new-file">Create file</button>
+    </div>
+  </form>
+</dialog>
+{% if can_review_solution %}
+<dialog class="ide-dialog" id="review-comment-dialog">
+  <form method="post" action="{% url 'solution_detail' solution.id %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_comment">
+    <input type="hidden" name="version" value="{{ latest.id }}">
+    <input type="hidden" name="file_path" id="review-file-path">
+    <input type="hidden" name="line_start" id="review-line-start">
+    <input type="hidden" name="line_end" id="review-line-end">
+    <h2>Review code</h2>
+    <p class="form-text" id="review-comment-location">Overall solution comment</p>
+    <label for="review-comment-body">Comment</label>
+    <textarea id="review-comment-body" class="form-control" name="body" rows="5" maxlength="10000" required></textarea>
+    <div class="ide-dialog-actions">
+      <button class="ide-button" type="button" id="cancel-review-comment">Cancel</button>
+      <button class="ide-button ide-save-button" type="submit">Add comment</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script src="{% static 'js/editor.js' %}?v=2"></script>
+{% endblock %}

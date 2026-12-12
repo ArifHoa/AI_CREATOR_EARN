@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Reports</h1>
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Title</th><th>Type</th><th>Organization</th><th>Created</th></tr></thead><tbody>{% for report in reports %}<tr><td>{{ report.title }}</td><td>{{ report.get_kind_display }}</td><td>{{ report.organization.name }}</td><td>{{ report.created_at }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted">No reports.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

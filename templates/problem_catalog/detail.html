@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'problem_catalog' %}">Problem Catalog</a></li><li class="breadcrumb-item active">{{ template.title }}</li></ol></nav>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body"><h1 class="h3">{{ template.problem_id }}. {{ template.title }}</h1><p class="lead">{{ template.explanation }}</p>
+      <h2 class="h5 mt-4">Symptoms</h2><p>{{ template.symptoms }}</p>
+      <h2 class="h5 mt-4">Possible Root Causes</h2><p>{{ template.root_causes }}</p>
+      <h2 class="h5 mt-4">Required Data</h2><p>{{ template.required_data }}</p>
+      <h2 class="h5 mt-4">Analysis Workflow</h2><p>{{ template.analysis_workflow }}</p>
+      <h2 class="h5 mt-4">Available Approaches</h2><p>{{ template.solution_approaches }}</p>
+      <h2 class="h5 mt-4">Testing Strategy</h2><p>{{ template.testing_methods }}</p>
+      <h2 class="h5 mt-4">Expected Deliverables</h2><p>{{ template.expected_deliverables }}</p>
+      <h2 class="h5 mt-4">Limitations</h2><p>{{ template.limitations }}</p>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-body"><div><strong>Category:</strong> {{ template.category.name }}</div><div><strong>Risk:</strong> {{ template.get_risk_level_display }}</div><div><strong>Complexity:</strong> {{ template.complexity|title }}</div><div><strong>Classification:</strong> {{ template.get_solution_type_display }}</div><hr><strong>Required technologies</strong><p>{{ template.required_technologies }}</p><strong>Required tools</strong><p>{{ template.required_tools }}</p></div></div>
+    <a class="btn btn-primary w-100" href="{% url 'problem_submit' %}?template={{ template.id }}">Start Solving This Problem</a>
+  </div>
+</div>
+{% if related %}<h2 class="h5 mt-4">Related Problems</h2><ul>{% for item in related %}<li><a href="{% url 'problem_template_detail' item.slug %}">{{ item.title }}</a></li>{% endfor %}</ul>{% endif %}
+{% endblock %}

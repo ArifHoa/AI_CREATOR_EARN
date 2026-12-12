@@ -1,0 +1,131 @@
+{% load i18n static %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% trans "Global Technology Problem Solving Platform" %}{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'css/app.css' %}?v=4" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% if user.is_authenticated %}authenticated-layout{% else %}public-layout{% endif %}">
+<nav class="navbar navbar-expand-xl app-navbar">
+    <div class="container app-container">
+        <a class="navbar-brand app-brand" href="{% url 'home' %}" aria-label="GTPSP home">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 12 2.5Zm7.45 8.95h-3.11a14.9 14.9 0 0 0-1.1-5.1A7.53 7.53 0 0 1 19.45 11.45ZM12 4.5c.89 1.25 1.64 3.59 1.84 6.95h-3.68C10.36 8.09 11.11 5.75 12 4.5ZM4.55 11.45A7.53 7.53 0 0 1 8.76 6.35a14.9 14.9 0 0 0-1.1 5.1Zm0 1.1h3.11a14.9 14.9 0 0 0 1.1 5.1A7.53 7.53 0 0 1 4.55 12.55ZM12 19.5c-.89-1.25-1.64-3.59-1.84-6.95h3.68c-.2 3.36-.95 5.7-1.84 6.95Zm3.24-1.9a14.9 14.9 0 0 0 1.1-5.1h3.11a7.53 7.53 0 0 1-4.21 5.1Z"/></svg>
+            </span>
+            <span>GTPSP</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav main-nav me-auto">
+                {% if user.is_authenticated %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">{% trans "Dashboard" %}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'organization_list' %}">{% trans "Organizations" %}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'project_list' %}">{% trans "Projects" %}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'problem_list' %}">{% trans "Problems" %}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'solution_list' %}">{% trans "Solutions" %}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'workspace_editor_root' %}">{% trans "Code Editor" %}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'notifications' %}">{% trans "Notifications" %}</a></li>
+                {% if user.is_superuser or user.platform_role == "super_admin" %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'admin_dashboard' %}">{% trans "Platform Admin" %}</a></li>
+                {% endif %}
+                {% else %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">{% trans "About" %}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'features' %}">{% trans "Features" %}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'problem_catalog' %}">{% trans "Problem Categories" %}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'how_it_works' %}">{% trans "How It Works" %}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'contact' %}">{% trans "Contact" %}</a></li>
+                {% endif %}
+            </ul>
+            <form class="d-flex nav-tools me-2" action="{% url 'set_language' %}" method="post">
+                {% csrf_token %}
+                <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                <select class="form-select form-select-sm language-select" name="language" onchange="this.form.submit()" aria-label="{% trans 'Language' %}">
+                    <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option>
+                    <option value="bn" {% if LANGUAGE_CODE == 'bn' %}selected{% endif %}>বাংলা</option>
+                </select>
+            </form>
+            {% if user.is_authenticated %}
+            <a class="nav-icon-btn" href="{% url 'notifications' %}" aria-label="{% trans 'Notifications' %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            </a>
+            <div class="dropdown profile-menu">
+                <button class="profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans 'Open profile menu' %}">
+                    {{ user.first_name|first|default:user.username|first|upper }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{% url 'profile' %}">{% trans "Profile" %}</a></li>
+                    <li><a class="dropdown-item" href="{% url 'team_list' %}">{% trans "Teams" %}</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'account_logout' %}">{% trans "Logout" %}</a></li>
+                </ul>
+            </div>
+            {% else %}
+            <a class="nav-login" href="{% url 'account_login' %}">{% trans "Login" %}</a>
+            <a class="nav-register" href="{% url 'account_signup' %}">{% trans "Register" %}</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+<main class="{% block main_class %}container app-main{% endblock %}">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<footer class="app-footer"><div class="container app-container d-flex flex-wrap justify-content-between"><span>&copy; GTPSP</span><span><a href="{% url 'privacy' %}">{% trans "Privacy" %}</a><a href="{% url 'terms' %}">{% trans "Terms" %}</a></span></div></footer>
+<script>
+document.querySelectorAll("form").forEach(function (form) {
+  form.addEventListener("submit", function () {
+    form.querySelectorAll("button[type='submit'], button:not([type])").forEach(function (button) {
+      if (!button.dataset.loadingLocked) {
+        button.dataset.loadingLocked = "1";
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{% trans "Processing" %}';
+      }
+    });
+  });
+});
+
+document.querySelectorAll('input[type="password"]').forEach(function (input) {
+  if (input.closest(".password-toggle-wrapper")) {
+    return;
+  }
+
+  var wrapper = document.createElement("div");
+  wrapper.className = "password-toggle-wrapper";
+  input.parentNode.insertBefore(wrapper, input);
+  wrapper.appendChild(input);
+
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "password-toggle-button";
+  button.setAttribute("aria-label", "{% trans 'Show password' %}");
+  button.setAttribute("title", "{% trans 'Show password' %}");
+  button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="password-toggle-slash" d="M4 4l16 16"></path></svg>';
+
+  button.addEventListener("click", function () {
+    var showing = input.type === "text";
+    input.type = showing ? "password" : "text";
+    button.querySelector(".password-toggle-slash").style.display = showing ? "" : "none";
+    button.setAttribute(
+      "aria-label",
+      showing ? "{% trans 'Show password' %}" : "{% trans 'Hide password' %}"
+    );
+    button.setAttribute(
+      "title",
+      showing ? "{% trans 'Show password' %}" : "{% trans 'Hide password' %}"
+    );
+  });
+
+  wrapper.appendChild(button);
+});
+</script>
+</body>
+</html>

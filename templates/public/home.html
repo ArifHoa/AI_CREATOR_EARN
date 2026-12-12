@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load i18n l10n %}
+{% block title %}{% trans "Global Technology Problem Solving" %}{% endblock %}
+{% block main_class %}home-main{% endblock %}
+{% block content %}
+<section class="home-hero">
+    <div class="hero-copy">
+        <div class="hero-kicker"><span>G</span> {% trans "Purposeful Workspace" %}</div>
+        <h1>{% trans "Global Technology" %}<br><strong>{% trans "Problem Solving" %}</strong></h1>
+        <p>{% trans "An innovative workspace for organizations to analyze technology problems, develop solutions and verify results." %}</p>
+        <div class="hero-actions">
+            {% if not user.is_authenticated %}
+            <a class="hero-primary" href="{% url 'account_signup' %}">{% trans "Get Started" %}<span aria-hidden="true">→</span></a>
+            {% else %}
+            <a class="hero-primary" href="{% url 'dashboard' %}">{% trans "Open dashboard" %}<span aria-hidden="true">→</span></a>
+            {% endif %}
+            <a class="hero-secondary" href="{% url 'how_it_works' %}">
+                <span class="play-icon" aria-hidden="true">▶</span>{% trans "Learn More" %}
+            </a>
+        </div>
+    </div>
+    <div class="hero-visual" aria-label="{% trans 'Connected global technology network' %}">
+        <svg class="network-globe" viewBox="0 0 460 340" role="img">
+            <defs>
+                <radialGradient id="globeFill" cx="42%" cy="38%" r="62%">
+                    <stop offset="0" stop-color="#5fe3ff" stop-opacity=".95"/>
+                    <stop offset=".35" stop-color="#1687d9" stop-opacity=".9"/>
+                    <stop offset=".78" stop-color="#063a78" stop-opacity=".95"/>
+                    <stop offset="1" stop-color="#061a43" stop-opacity="1"/>
+                </radialGradient>
+                <clipPath id="globeClip"><circle cx="255" cy="168" r="118"/></clipPath>
+            </defs>
+            <g opacity=".26" fill="none" stroke="#4dbfff" stroke-width="1">
+                <ellipse cx="255" cy="168" rx="118" ry="118"/>
+                <ellipse cx="255" cy="168" rx="82" ry="118"/>
+                <ellipse cx="255" cy="168" rx="43" ry="118"/>
+                <ellipse cx="255" cy="168" rx="118" ry="58"/>
+                <ellipse cx="255" cy="168" rx="118" ry="25"/>
+                <path d="M137 168h236M255 50v236"/>
+            </g>
+            <circle cx="255" cy="168" r="118" fill="url(#globeFill)" opacity=".95"/>
+            <g clip-path="url(#globeClip)" fill="#36b8ea" stroke="#75d9ff" stroke-width=".8" opacity=".85">
+                <path d="M180 97l20-17 30 5 12 14-13 13-16-4-8 13-16-2z"/>
+                <path d="M245 82l28 9 20 21-14 10-19-6-12 10-17-12z"/>
+                <path d="M276 128l26 5 20 18-11 16-28-7-14-18z"/>
+                <path d="M216 130l24 8 10 24-19 12-23-14-9-20z"/>
+                <path d="M228 179l26 9 12 26-16 29-22-15-9-30z"/>
+                <path d="M166 162l21-11 18 10-4 24-24 8-17-13z"/>
+                <path d="M301 193l25-11 22 13-5 18-19 10-18-11z"/>
+            </g>
+            <g fill="none" stroke="#62d0ff" stroke-width="1.1" opacity=".48">
+                <path d="M75 156C126 119 159 110 201 119"/>
+                <path d="M300 62c49 10 84 39 102 78"/>
+                <path d="M332 220c25 15 43 37 51 65"/>
+                <path d="M144 228c-39 10-67 29-82 55"/>
+            </g>
+            <g fill="#72dfff">
+                <circle cx="76" cy="156" r="4"/><circle cx="201" cy="119" r="4"/>
+                <circle cx="403" cy="140" r="4"/><circle cx="383" cy="285" r="4"/>
+                <circle cx="62" cy="283" r="4"/>
+            </g>
+            <g class="orbit-icons" fill="#9deaff">
+                <circle cx="116" cy="82" r="18"/><path d="M109 82h14M116 75v14" fill="none" stroke="#092954" stroke-width="2"/>
+                <circle cx="369" cy="94" r="18"/><path d="M361 94h16M369 86v16" fill="none" stroke="#092954" stroke-width="2"/>
+                <circle cx="91" cy="204" r="18"/><path d="M84 211l7-14 7 14m-11-4h8" fill="none" stroke="#092954" stroke-width="2"/>
+                <circle cx="405" cy="216" r="18"/><path d="M399 211l6 9 6-9m-12 11h12" fill="none" stroke="#092954" stroke-width="2"/>
+            </g>
+        </svg>
+    </div>
+</section>
+
+<section class="hero-stat-strip" aria-label="{% trans 'Platform information' %}">
+    <div class="hero-stat"><strong>{{ catalog_problem_count|localize }}</strong><span>{% trans "Problem" %}<small>{% trans "Templates" %}</small></span></div>
+    <div class="hero-stat"><strong>{{ solution_count|localize }}</strong><span>{% trans "Solutions" %}<small>{% trans "Created" %}</small></span></div>
+    <div class="hero-stat"><strong>{{ organization_count|localize }}</strong><span>{% trans "Organizations" %}<small>{% trans "Active" %}</small></span></div>
+</section>
+
+<section class="home-features">
+    <h2>{% trans "Powerful Features" %}</h2>
+    <div class="feature-grid">
+        <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 4h16v13H4zM8 20h8M12 17v3M8 8h8M8 12h5"/></svg>
+            </span>
+            <div><h3>{% trans "Modern Problem Solving" %}</h3><p>{% trans "Structured analysis and controlled evidence." %}</p></div>
+        </article>
+        <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M13 2l-9 12h8l-1 8 9-12h-8z"/></svg>
+            </span>
+            <div><h3>{% trans "Fast Technologies" %}</h3><p>{% trans "Speedy review and rapid workflows." %}</p></div>
+        </article>
+        <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.2 8.4-8 10-4.8-1.6-8-5-8-10V6zM9 12l2 2 4-5"/></svg>
+            </span>
+            <div><h3>{% trans "Collaboration Tools" %}</h3><p>{% trans "Review securely with your team." %}</p></div>
+        </article>
+        <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3"/></svg>
+            </span>
+            <div><h3>{% trans "Highly Scalable" %}</h3><p>{% trans "Built for organizational growth." %}</p></div>
+        </article>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Access denied" %}{% endblock %}
+{% block content %}
+<section class="error-shell" aria-labelledby="error-title">
+  <div class="error-visual" aria-hidden="true"><div class="error-face error-face-lock"><span class="face-eye left"></span><span class="face-eye right"></span><span class="face-mouth"></span></div></div>
+  <div class="error-copy"><span class="error-code">403</span><h1 id="error-title">{% trans "You cannot enter this area" %}</h1><p>{{ error_message }}</p><div class="error-actions"><a class="btn btn-primary" href="{% url 'home' %}">{% trans "Back to home" %}</a><a class="btn btn-outline-primary" href="{% url 'dashboard' %}">{% trans "Dashboard" %}</a></div></div>
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3">Execution Monitor</h1></div>
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Solution</th><th>Mode</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody>{% for job in jobs %}<tr><td>{{ job.solution.title }}</td><td>{{ job.get_mode_display }}</td><td>{{ job.get_status_display }}</td><td>{{ job.created_at }}</td><td>{% if job.status == "queued" or job.status == "running" %}<form method="post" onsubmit="return confirm('Cancel this execution job?')">{% csrf_token %}<input type="hidden" name="job" value="{{ job.id }}"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state">No execution jobs found.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Review Center</h1>
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Solution</th><th>Project</th><th>Problem</th><th>Status</th><th></th></tr></thead><tbody>{% for solution in solutions %}<tr><td>{{ solution.title }}</td><td>{{ solution.project.name }}</td><td>{{ solution.problem.title }}</td><td>{{ solution.get_status_display }}</td><td><a class="btn btn-sm btn-primary" href="{% url 'solution_detail' solution.id %}">Review</a></td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state">No solutions awaiting review.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

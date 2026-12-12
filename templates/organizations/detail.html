@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load i18n widget_tweaks %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">{{ organization.name }}</h1>
+  {% if organization.logo %}<img src="{{ organization.logo.url }}" alt="{% blocktrans with name=organization.name %}Logo for {{ name }}{% endblocktrans %}" style="height:56px">{% endif %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header">{% trans "Members" %}</div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead><tr><th>{% trans "User" %}</th><th>{% trans "Role" %}</th>{% if can_manage_members %}<th>{% trans "Actions" %}</th>{% endif %}</tr></thead>
+          <tbody>
+          {% for member in members %}
+            <tr>
+              <td>{{ member.user.username }}</td>
+              <td>{{ member.get_role_display }}</td>
+              {% if can_manage_members %}
+              <td>
+                {% if member.role != "owner" %}
+                  <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="assign_role">
+                    <input type="hidden" name="membership" value="{{ member.id }}">
+                    <label class="visually-hidden" for="role-{{ member.id }}">{% trans "Role" %}</label>
+                    <select id="role-{{ member.id }}" name="role" class="form-select form-select-sm d-inline w-auto">
+                      {% for role_value, role_label in assignable_roles %}<option value="{{ role_value }}" {% if member.role == role_value %}selected{% endif %}>{{ role_label }}</option>{% endfor %}
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary" type="submit">{% trans "Update" %}</button>
+                  </form>
+                  <form method="post" class="d-inline ms-1" onsubmit="return confirm('{% trans 'Remove this member?' %}')">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="remove_member">
+                    <input type="hidden" name="membership" value="{{ member.id }}">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">{% trans "Remove" %}</button>
+                  </form>
+                {% endif %}
+              </td>
+              {% endif %}
+            </tr>
+          {% empty %}
+            <tr><td colspan="{% if can_manage_members %}3{% else %}2{% endif %}" class="text-muted">{% trans "No members." %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">{% trans "Recent Activity" %}</div>
+      <div class="list-group list-group-flush">
+        {% for activity in activities %}
+          <div class="list-group-item"><strong>{{ activity.action }}</strong><div class="text-muted small">{{ activity.created_at }}</div></div>
+        {% empty %}
+          <div class="list-group-item text-muted">{% trans "No activity." %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    {% if can_manage_organization %}
+    <form class="card card-body mb-3" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="edit">
+      <h2 class="h5">{% trans "Organization Settings" %}</h2>
+      {% for field in organization_form %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% render_field field class="form-control" %}
+          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="is_active" id="organization-active" {% if organization.is_active %}checked{% endif %}>
+        <label class="form-check-label" for="organization-active">{% trans "Active" %}</label>
+      </div>
+      <button class="btn btn-primary" type="submit">{% trans "Save Settings" %}</button>
+    </form>
+    {% endif %}
+    {% if can_invite_members %}
+    <form class="card card-body mb-3" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="invite">
+      <h2 class="h5">{% trans "Invite Member" %}</h2>
+      {% for field in invitation_form %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.name == "role" %}{% render_field field class="form-select" %}{% else %}{% render_field field class="form-control" %}{% endif %}
+          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <button class="btn btn-outline-primary" type="submit">{% trans "Send Invitation" %}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

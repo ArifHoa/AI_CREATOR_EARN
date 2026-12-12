@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Accept Organization Invitation" %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h3">{% trans "Accept Organization Invitation" %}</h1>
+        <p>{% blocktrans with organization=invitation.organization.name email=invitation.email role=invitation.get_role_display %}You were invited to join {{ organization }} as {{ role }}. This invitation is for {{ email }}.{% endblocktrans %}</p>
+        <form method="post">
+          {% csrf_token %}
+          <button class="btn btn-primary" type="submit">{% trans "Accept Invitation" %}</button>
+          <a class="btn btn-outline-secondary" href="{% url 'organization_list' %}">{% trans "Cancel" %}</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

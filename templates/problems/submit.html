@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Submit a Technology Problem</h1>
+<ol class="breadcrumb"><li>1. Category</li><li class="ms-3">2. Template</li><li class="ms-3">3. Details</li><li class="ms-3">4. Symptoms</li><li class="ms-3">5. Files</li><li class="ms-3">6. Repository/API</li><li class="ms-3">7. Project/Priority</li><li class="ms-3">8. Review</li></ol>
+<form class="card card-body" method="post" enctype="multipart/form-data">
+{% csrf_token %}
+<div class="mb-3"><label class="form-label">Organization *</label><select class="form-select" name="organization" required><option value="">Select organization</option>{% for organization in organizations %}<option value="{{ organization.id }}" {% if request.GET.organization == organization.id|stringformat:"s" %}selected{% endif %}>{{ organization.name }}</option>{% endfor %}</select></div>
+<div class="mb-3"><label class="form-label">Category *</label><select class="form-select" name="category" required><option value="">Select category</option>{% for category in categories %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}</select></div>
+<div class="mb-3"><label class="form-label">Catalog Template</label><select class="form-select" name="template"><option value="">Custom problem</option>{% for template in templates %}<option value="{{ template.id }}" {% if request.GET.template == template.id|stringformat:"s" %}selected{% endif %}>{{ template.problem_id }}. {{ template.title }}</option>{% endfor %}</select></div>
+<div class="mb-3"><label class="form-label">Project *</label><select class="form-select" name="project" required><option value="">Select project</option>{% for project in projects %}<option value="{{ project.id }}">{{ project.organization.name }} - {{ project.name }}</option>{% endfor %}</select></div>
+<div class="mb-3"><label class="form-label">Problem Title *</label><input class="form-control" name="title" maxlength="220" required></div>
+<div class="mb-3"><label class="form-label">Description *</label><textarea class="form-control" name="description" rows="5" required></textarea></div>
+<div class="mb-3"><label class="form-label">Symptoms</label><textarea class="form-control" name="symptoms" rows="3"></textarea></div>
+<div class="mb-3"><label class="form-label">Expected Result</label><textarea class="form-control" name="expected_result" rows="3"></textarea></div>
+<div class="mb-3"><label class="form-label">Authorized Repository URL</label><input class="form-control" type="url" name="repository_url"></div>
+<div class="mb-3"><label class="form-label">Authorized API Endpoint</label><input class="form-control" type="url" name="api_endpoint"></div>
+<div class="mb-3"><label class="form-label">Priority</label><select class="form-select" name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></div>
+<div class="mb-3"><label class="form-label">Authorized Files</label><input class="form-control" type="file" name="files" multiple><div class="form-text">Maximum 25 MB per file. Accepted: TXT, CSV, JSON, ZIP and XLSX. Malware review remains pending.</div></div>
+<div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Submit Problem</button><a class="btn btn-outline-secondary" href="{% url 'problem_list' %}">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<h1 class="h3 mb-3">{% trans "Problem Catalog" %}</h1>
+<form class="card card-body mb-4" method="get">
+  <div class="row g-2">
+    <div class="col-lg-3"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Search problems"></div>
+    <div class="col-lg-2"><select class="form-select" name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.slug }}" {% if request.GET.category == category.slug %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+    <div class="col-lg-2"><select class="form-select" name="solution_type"><option value="">All solution types</option>{% for value,label in solution_types %}<option value="{{ value }}" {% if request.GET.solution_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-lg-2"><select class="form-select" name="risk"><option value="">All risk levels</option>{% for value,label in risks %}<option value="{{ value }}" {% if request.GET.risk == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-lg-2"><select class="form-select" name="complexity"><option value="">All complexity</option><option value="low" {% if request.GET.complexity == "low" %}selected{% endif %}>Low</option><option value="medium" {% if request.GET.complexity == "medium" %}selected{% endif %}>Medium</option><option value="high" {% if request.GET.complexity == "high" %}selected{% endif %}>High</option></select></div>
+    <div class="col-lg-2"><input class="form-control" name="technology" value="{{ request.GET.technology }}" placeholder="Technology"></div>
+    <div class="col-lg-1"><button class="btn btn-primary w-100">Go</button></div>
+  </div>
+</form>
+<div class="row g-3">{% for template in templates %}<div class="col-lg-6"><div class="card h-100"><div class="card-body"><span class="badge text-bg-light mb-2">{{ template.category.name }}</span><h2 class="h5">{{ template.problem_id }}. {{ template.title }}</h2><p class="text-muted">{{ template.explanation|truncatewords:28 }}</p><a class="btn btn-outline-primary btn-sm" href="{% url 'problem_template_detail' template.slug %}">View details</a></div></div></div>{% empty %}<div class="col-12"><div class="alert alert-info">No catalog records match the filters.</div></div>{% endfor %}</div>
+{% if templates.paginator.num_pages > 1 %}<nav class="mt-4"><ul class="pagination">{% if templates.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ templates.previous_page_number }}&q={{ request.GET.q }}&category={{ request.GET.category }}&solution_type={{ request.GET.solution_type }}&complexity={{ request.GET.complexity }}&risk={{ request.GET.risk }}&technology={{ request.GET.technology }}">Previous</a></li>{% endif %}<li class="page-item active"><span class="page-link">{{ templates.number }} / {{ templates.paginator.num_pages }}</span></li>{% if templates.has_next %}<li class="page-item"><a class="page-link" href="?page={{ templates.next_page_number }}&q={{ request.GET.q }}&category={{ request.GET.category }}&solution_type={{ request.GET.solution_type }}&complexity={{ request.GET.complexity }}&risk={{ request.GET.risk }}&technology={{ request.GET.technology }}">Next</a></li>{% endif %}</ul></nav>{% endif %}
+{% endblock %}
